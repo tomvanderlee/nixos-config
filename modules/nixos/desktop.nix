@@ -57,6 +57,21 @@
       "bluez5.dummy-avrcp-player" = true;
     };
 
+    # Stopgap: after resume from suspend, bonded LE mice (Logitech MX Master)
+    # often do not reconnect until bluetoothd is restarted; reports exist
+    # upstream for BlueZ 5.78+ (Red Hat bug 2467973, bluez/bluez#871) and
+    # nothing is fixed as of 5.87. try-restart leaves a stopped daemon alone.
+    # Briefly drops other connected devices (AirPods, keyboard). Remove once an
+    # upstream BlueZ/kernel fix is in the pinned nixpkgs and the mouse
+    # reconnects after resume without it.
+    systemd.services.bluetooth-resume-restart = lib.mkIf config.hardware.bluetooth.enable {
+      description = "Restart Bluetooth after resume so LE input devices reconnect";
+      wantedBy = [ "post-resume.target" ];
+      after = [ "post-resume.target" ];
+      serviceConfig.Type = "oneshot";
+      script = "${pkgs.systemd}/bin/systemctl try-restart bluetooth.service";
+    };
+
     # KDE Connect via GSConnect, the GNOME Shell implementation of the same
     # protocol (the Qt daemon has no tray on GNOME). Also opens TCP/UDP
     # 1714-1764 and enables uinput. Must be the nixpkgs package, not one from
