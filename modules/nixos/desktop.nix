@@ -64,12 +64,22 @@
     # Briefly drops other connected devices (AirPods, keyboard). Remove once an
     # upstream BlueZ/kernel fix is in the pinned nixpkgs and the mouse
     # reconnects after resume without it.
+    # Hooked on sleep.target, not post-resume.target (removed in NixOS 26.05):
+    # the unit is active during sleep, systemd stops it once sleep.target is no
+    # longer needed (i.e. at resume), and ExecStop then does the restart. See
+    # systemd.special(7), sleep.target. RemainAfterExit is what keeps the unit
+    # active so that there is something to stop.
     systemd.services.bluetooth-resume-restart = lib.mkIf config.hardware.bluetooth.enable {
       description = "Restart Bluetooth after resume so LE input devices reconnect";
-      wantedBy = [ "post-resume.target" ];
-      after = [ "post-resume.target" ];
-      serviceConfig.Type = "oneshot";
-      script = "${pkgs.systemd}/bin/systemctl try-restart bluetooth.service";
+      wantedBy = [ "sleep.target" ];
+      before = [ "sleep.target" ];
+      unitConfig.StopWhenUnneeded = true;
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${pkgs.coreutils}/bin/true";
+        ExecStop = "${pkgs.systemd}/bin/systemctl try-restart bluetooth.service";
+      };
     };
 
     # KDE Connect via GSConnect, the GNOME Shell implementation of the same
