@@ -69,6 +69,12 @@
     # longer needed (i.e. at resume), and ExecStop then does the restart. See
     # systemd.special(7), sleep.target. RemainAfterExit is what keeps the unit
     # active so that there is something to stop.
+    # The restart is delayed 8 seconds via a transient timer (systemd-run
+    # --no-block, so resume is not held up). Hypothesis, not measured: an
+    # immediate restart races with the kernel's resume work and the mouse
+    # still fails to reconnect. The fixed --unit name means a second resume
+    # while the timer is pending is refused (hence the leading "-") and the
+    # first timer still fires; --collect frees the name afterwards.
     systemd.services.bluetooth-resume-restart = lib.mkIf config.hardware.bluetooth.enable {
       description = "Restart Bluetooth after resume so LE input devices reconnect";
       wantedBy = [ "sleep.target" ];
@@ -78,7 +84,7 @@
         Type = "oneshot";
         RemainAfterExit = true;
         ExecStart = "${pkgs.coreutils}/bin/true";
-        ExecStop = "${pkgs.systemd}/bin/systemctl try-restart bluetooth.service";
+        ExecStop = "-${pkgs.systemd}/bin/systemd-run --no-block --collect --on-active=8s --unit=bluetooth-resume-restart-delayed ${pkgs.systemd}/bin/systemctl try-restart bluetooth.service";
       };
     };
 
