@@ -8,6 +8,9 @@ inputs.nixpkgs.lib.nixosSystem {
   specialArgs = { inherit inputs; };
   modules = [
     {
+      # Nightly Neovim (temporary, until 0.13 is in nixpkgs); reaches
+      # home-manager through useGlobalPkgs.
+      nixpkgs.overlays = [ inputs.neovim-nightly-overlay.overlays.default ];
       nixpkgs.config.allowUnfreePredicate = pkg:
         builtins.elem (inputs.nixpkgs.lib.getName pkg) unfreeAllowlist;
     }

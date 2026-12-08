@@ -8,6 +8,10 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Temporary: nightly Neovim until 0.13 reaches nixos-unstable. Its nixpkgs
+    # deliberately does not follow ours, so the nix-community cache keeps hitting.
+    neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
   };
 
   outputs = { self, nixpkgs, home-manager, ... }@inputs:

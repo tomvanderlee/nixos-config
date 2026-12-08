@@ -5,6 +5,13 @@
     "flakes"
   ];
 
+  # nix-community cache: serves the nightly Neovim build (temporary, until
+  # 0.13 is in nixpkgs) so it is substituted instead of compiled locally.
+  nix.settings.extra-substituters = [ "https://nix-community.cachix.org" ];
+  nix.settings.extra-trusted-public-keys = [
+    "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+  ];
+
   # System-wide Linux diagnostics, available to root and without home-manager.
   # Raw-socket tools are run with sudo; no wrappers are configured.
   environment.systemPackages = with pkgs; [
