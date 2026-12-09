@@ -68,6 +68,8 @@ in
         ${postCloneRemotes}
       fi
       if [ -d "$DOTFILES_DIR" ]; then
+        # stow folds (symlinks the whole directory) when the target dir is missing
+        $DRY_RUN_CMD mkdir -p "$HOME/.claude"
         for pkg in "$DOTFILES_DIR"/*/; do
           pkg_name="$(basename "$pkg")"
           case "$pkg_name" in .*) continue ;; esac
