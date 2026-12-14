@@ -44,15 +44,15 @@
   xdg-utils,
 }:
 let
-  version = "18.35363.2";
+  version = "19.9903.1";
   sources = {
     x86_64-linux = {
       arch = "amd64";
-      hash = "sha256-Uk8SNfPVtJvNc1FWne91xXRBVdgdtPHC0FxC6U9A6kA=";
+      hash = "sha256-i2Fb7nNWBjZIq8yvjoITv9C+oJX1f7JUFdCrIHozOuM=";
     };
     aarch64-linux = {
       arch = "arm64";
-      hash = "sha256-eMlL7gpKMF3Mx+rvWPdGxS8tPbljEQXjNdUJppc5Fck=";
+      hash = "sha256-e/auSQwSL0HR7lp699TANeh8RO6+NGuquOGbwhUxlMA=";
     };
   };
   src' =
