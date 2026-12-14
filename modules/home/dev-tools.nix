@@ -37,6 +37,8 @@
       openssl
       openspec
       wireguard-tools
+      pipx
+      ansible
     ])
     ++ lib.optional (lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.claude-code) pkgs.claude-code;
 }
