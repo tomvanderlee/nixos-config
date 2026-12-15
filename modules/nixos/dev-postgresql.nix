@@ -12,6 +12,7 @@
       enable = true;
       # Pinned so a nixpkgs bump can't cause a major-version data-dir mismatch.
       package = pkgs.postgresql_18;
+      extensions = ps: [ ps.pgvector ];
       enableTCPIP = true;
       settings = {
         listen_addresses = lib.mkForce "127.0.0.1,::1";
